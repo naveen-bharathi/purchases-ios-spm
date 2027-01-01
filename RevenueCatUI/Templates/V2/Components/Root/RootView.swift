@@ -41,6 +41,7 @@ struct RootView: View {
     @State private var nativeHeaderCollapsed = false
     @State private var visibleBodyHero = false
     @State private var overlaidFooterHeight: CGFloat = 0
+    @State private var contentUnderFooter: Double = 0
 
     internal init(
         viewModel: RootViewModel,
@@ -192,6 +193,7 @@ struct RootView: View {
                     onDismiss: onDismiss,
                     additionalPadding: EdgeInsets(top: 0, leading: 0, bottom: bottomPadding, trailing: 0)
                 )
+                .scrollsUnderFooter(height: bottomPadding, contentUnderFooter: self.$contentUnderFooter)
                 .environment(\.paywallHeroLayout, self.heroLayout)
                 .environment(\.overlaidHeaderHeight, overlaidHeaderHeight)
                 .environment(\.nativePaywallBodyHeroIdentifier, viewModel.bodyHeroMediaIdentifier)
@@ -238,6 +240,7 @@ struct RootView: View {
                             trailing: 0
                         )
                     )
+                    .environment(\.paywallContentUnderFooter, self.contentUnderFooter)
                     .fixedSize(horizontal: false, vertical: true)
                     .onSizeChange { overlaidFooterHeight = $0.height }
                 }

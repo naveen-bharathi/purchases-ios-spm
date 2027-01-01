@@ -23,10 +23,91 @@ enum BackgroundStyle: Hashable {
     case image(PaywallComponent.ThemeImageUrls, PaywallComponent.FitMode, DisplayableColorScheme?)
     case video(VideoComponentViewModel, DisplayableColorScheme?)
 
-    /// Whether this is a single color that lets what is behind it through (`#rrggbbaa`).
-    var isTranslucentColor: Bool {
-        guard case .color(let scheme) = self, case .hex(let hex) = scheme.light else { return false }
-        return hex.count == 9 && !hex.lowercased().hasSuffix("ff")
+    /// The color, if this is a single one that lets what is behind it through (`#rrggbbaa`).
+    var translucentColor: DisplayableColorScheme? {
+        guard case .color(let scheme) = self, case .hex(let hex) = scheme.light,
+              hex.count == 9, !hex.lowercased().hasSuffix("ff") else { return nil }
+        return scheme
+    }
+
+}
+
+/// Behind a footer with a translucent color: blurs the content that scrolls under it, like a system bar. Once the content
+/// has scrolled clear of the footer, it is the color itself, so the footer looks like the page.
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+struct FooterBlur: View {
+
+    @Environment(\.colorScheme)
+    private var colorScheme
+
+    @Environment(\.paywallContentUnderFooter)
+    private var contentUnderFooter
+
+    let color: DisplayableColorScheme
+    let shape: AnyInsettableShape?
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            self.opaqueColor
+                .toView(colorScheme: self.colorScheme)
+                .opacity(1 - self.contentUnderFooter)
+        }
+        .clipShape(self.shape ?? Self.rectangle)
+        .ignoresSafeArea()
+    }
+
+    private static let rectangle = ShapeModifier.Shape.rectangle(nil).toInsettableShape()!
+
+    private var opaqueColor: DisplayableColorScheme {
+        func opaque(_ info: DisplayableColorInfo) -> DisplayableColorInfo {
+            guard case .hex(let hex) = info, hex.count == 9 else { return info }
+            return .hex(String(hex.prefix(7)))
+        }
+        return DisplayableColorScheme(light: opaque(self.color.light), dark: self.color.dark.map(opaque))
+    }
+
+}
+
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+private struct PaywallContentUnderFooterKey: EnvironmentKey {
+    static let defaultValue: Double = 0
+}
+
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension EnvironmentValues {
+
+    /// 1 while content is under the sticky footer, and down to 0 as the last of it scrolls clear.
+    var paywallContentUnderFooter: Double {
+        get { self[PaywallContentUnderFooterKey.self] }
+        set { self[PaywallContentUnderFooterKey.self] = newValue }
+    }
+
+}
+
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+extension View {
+
+    /// Ends the scroll indicator above the sticky footer, and reports how much content is under the footer.
+    @ViewBuilder
+    func scrollsUnderFooter(height: CGFloat, contentUnderFooter: Binding<Double>) -> some View {
+        #if os(watchOS) || os(tvOS)
+        self
+        #else
+        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
+            self
+                .contentMargins(.bottom, height, for: .scrollIndicators)
+                .onScrollGeometryChange(for: Double.self) { geometry in
+                    let hidden = geometry.contentSize.height + geometry.contentInsets.bottom
+                        - geometry.containerSize.height - geometry.contentOffset.y
+                    return min(1, max(0, hidden / 24))
+                } action: { _, newValue in
+                    contentUnderFooter.wrappedValue = newValue
+                }
+        } else {
+            self
+        }
+        #endif
     }
 
 }
