@@ -378,6 +378,11 @@ struct NonLocalizedMarkdownText: View {
             }
         }
 
+        // The text's own color would otherwise cover links too, and nothing would show that they can be tapped.
+        attrString.runs.filter { $0.link != nil }.map(\.range).forEach {
+            attrString[$0].foregroundColor = .accentColor
+        }
+
         // Handle underline with <u>text</u> syntax
         attrString = MarkdownUnderlineFormatter.apply(to: attrString)
 
