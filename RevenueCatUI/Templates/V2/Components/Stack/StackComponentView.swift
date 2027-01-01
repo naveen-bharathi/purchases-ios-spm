@@ -441,6 +441,19 @@ fileprivate extension View {
                         .ignoresSafeArea()
                 }
             }
+            .background {
+                // A translucent footer blurs the content that scrolls under it, like a system bar.
+                if background?.isTranslucentColor == true {
+                    Group {
+                        if let shape = shape?.toInsettableShape() {
+                            shape.fill(.ultraThinMaterial)
+                        } else {
+                            Rectangle().fill(.ultraThinMaterial)
+                        }
+                    }
+                    .ignoresSafeArea()
+                }
+            }
             .overlay {
                 if let border {
                     Color.clear

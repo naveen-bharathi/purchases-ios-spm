@@ -23,6 +23,12 @@ enum BackgroundStyle: Hashable {
     case image(PaywallComponent.ThemeImageUrls, PaywallComponent.FitMode, DisplayableColorScheme?)
     case video(VideoComponentViewModel, DisplayableColorScheme?)
 
+    /// Whether this is a single color that lets what is behind it through (`#rrggbbaa`).
+    var isTranslucentColor: Bool {
+        guard case .color(let scheme) = self, case .hex(let hex) = scheme.light else { return false }
+        return hex.count == 9 && !hex.lowercased().hasSuffix("ff")
+    }
+
 }
 
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)

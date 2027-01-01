@@ -41,6 +41,26 @@ struct ImageRenderPlan: Equatable {
 }
 
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+private extension View {
+
+    /// Keeps the image a page starts with at the top of its scroll view: pulling down enlarges it instead of
+    /// opening a gap above it.
+    @ViewBuilder
+    func stretchesWhenPulledDown(_ isHero: Bool) -> some View {
+        if #available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *), isHero {
+            self.visualEffect { content, proxy in
+                let pulled = max(0, -(proxy.bounds(of: .scrollView)?.minY ?? 0))
+                let height = max(1, proxy.size.height)
+                return content.scaleEffect((height + pulled) / height, anchor: .bottom)
+            }
+        } else {
+            self
+        }
+    }
+
+}
+
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 struct ImageComponentView: View {
 
     @EnvironmentObject
@@ -51,6 +71,9 @@ struct ImageComponentView: View {
 
     @EnvironmentObject
     private var paywallPromoOfferCache: PaywallPromoOfferCache
+
+    @Environment(\.paywallHeroMediaIdentifier)
+    private var heroMediaIdentifier
 
     @Environment(\.componentViewState)
     private var componentViewState
@@ -208,6 +231,7 @@ struct ImageComponentView: View {
                     }
                 }
                 .paywallDecorativeMedia()
+                .stretchesWhenPulledDown(self.heroMediaIdentifier == ObjectIdentifier(self.viewModel))
             }
         }
     }

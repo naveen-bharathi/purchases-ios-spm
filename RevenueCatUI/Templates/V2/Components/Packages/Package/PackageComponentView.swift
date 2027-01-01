@@ -164,6 +164,18 @@ private extension View {
 
 }
 
+/// Fades a pressed package less than the default style, which makes a large card look disabled.
+@available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
+private struct PackageRowButtonStyle: ButtonStyle {
+
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.easeOut(duration: configuration.isPressed ? 0 : 0.2), value: configuration.isPressed)
+    }
+
+}
+
 @available(iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0, *)
 struct PackageSelectorIfNeeded: ViewModifier {
 
@@ -217,6 +229,7 @@ struct PackageSelectorIfNeeded: ViewModifier {
             } label: {
                 content
             }
+            .buttonStyle(PackageRowButtonStyle())
             .accessibilityAddTraits(self.isSelected ? .isSelected : [])
             .onAppear {
                 if hapticFeedbackEnabled {
