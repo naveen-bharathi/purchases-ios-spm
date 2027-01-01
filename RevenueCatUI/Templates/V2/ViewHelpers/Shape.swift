@@ -495,7 +495,7 @@ extension ShapeModifier.Shape {
             return Circle().eraseToAnyInsettableShape()
         case .pill:
             #if compiler(>=5.9)
-            return Capsule(style: .circular).eraseToAnyInsettableShape()
+            return Capsule(style: .continuous).eraseToAnyInsettableShape()
             #else
             return Capsule().eraseToAnyInsettableShape()
             #endif
@@ -527,7 +527,7 @@ extension ShapeModifier.Shape {
                     bottomLeadingRadius: bottomLeft,
                     bottomTrailingRadius: bottomRight,
                     topTrailingRadius: topRight,
-                    style: .circular
+                    style: .continuous
                 ).eraseToAnyInsettableShape()
             } else {
                 return BackportedUnevenRoundedRectangle(

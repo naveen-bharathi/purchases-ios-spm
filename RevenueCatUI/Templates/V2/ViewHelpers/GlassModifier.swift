@@ -19,8 +19,8 @@ enum GlassSupport {
     /// Liquid Glass is drawn only when both the compiler's SDK and the OS support it.
     /// Uses `#if compiler(>=6.2)` because the `Glass` type comes with the iOS 26 SDK, not with a Swift language mode.
     static var isAvailable: Bool {
-        #if compiler(>=6.2) && os(iOS)
-        if #available(iOS 26.0, *) {
+        #if compiler(>=6.2) && (os(iOS) || os(macOS))
+        if #available(iOS 26.0, macOS 26.0, *) {
             return true
         }
         #endif
@@ -70,8 +70,8 @@ struct GlassEffectModifier: ViewModifier {
     private var colorScheme
 
     func body(content: Content) -> some View {
-        #if compiler(>=6.2) && os(iOS)
-        if #available(iOS 26.0, *),
+        #if compiler(>=6.2) && (os(iOS) || os(macOS))
+        if #available(iOS 26.0, macOS 26.0, *),
            let glass = self.glass,
            let shape = self.shape.glassEffectShape {
             content
@@ -87,8 +87,8 @@ struct GlassEffectModifier: ViewModifier {
         #endif
     }
 
-    #if compiler(>=6.2) && os(iOS)
-    @available(iOS 26.0, *)
+    #if compiler(>=6.2) && (os(iOS) || os(macOS))
+    @available(iOS 26.0, macOS 26.0, *)
     private func makeGlass(_ info: GlassInfo) -> Glass {
         var glass: Glass
         switch info.style {
@@ -156,10 +156,10 @@ extension ShapeModifier.Shape {
         }
     }
 
-    #if compiler(>=6.2) && os(iOS)
+    #if compiler(>=6.2) && (os(iOS) || os(macOS))
     /// The shape passed to `glassEffect(_:in:)`. It uses SwiftUI's `AnyShape` around the concrete shape:
     /// with our `AnyInsettableShape`, the interactive press highlight is drawn as a capsule.
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     fileprivate var glassEffectShape: AnyShape? {
         switch self {
         case .rectangle(let radiusInfo?) where radiusInfo.hasPillCorner:
@@ -170,10 +170,10 @@ extension ShapeModifier.Shape {
                 bottomLeadingRadius: CGFloat(radiusInfo?.bottomLeft ?? 0),
                 bottomTrailingRadius: CGFloat(radiusInfo?.bottomRight ?? 0),
                 topTrailingRadius: CGFloat(radiusInfo?.topRight ?? 0),
-                style: .circular
+                style: .continuous
             ))
         case .pill:
-            return AnyShape(Capsule(style: .circular))
+            return AnyShape(Capsule(style: .continuous))
         case .circle:
             return AnyShape(Circle())
         case .concave, .convex:
@@ -215,9 +215,9 @@ extension View {
 
 }
 
-#if compiler(>=6.2) && os(iOS)
+#if compiler(>=6.2) && (os(iOS) || os(macOS))
 /// Tells glass the corners, so its press highlight keeps the card's shape instead of becoming a capsule.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 extension PillCornerRectangle: RoundedRectangularShape {
 
     /// Like `Capsule`, pill corners are `.fixed(.infinity)` when the size isn't known yet.
