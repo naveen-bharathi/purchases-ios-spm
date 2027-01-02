@@ -243,6 +243,11 @@ struct RootView: View {
                     .environment(\.paywallContentUnderFooter, self.contentUnderFooter)
                     .fixedSize(horizontal: false, vertical: true)
                     .onSizeChange { overlaidFooterHeight = $0.height }
+                    // With everything in it hidden, only the padding is left: no blur or color for that.
+                    .opacity(self.overlaidFooterHeight > Self.stickyFooterBottomPadding(
+                        safeAreaBottom: self.safeAreaInsets.bottom,
+                        idiom: self.userInterfaceIdiom
+                    ) + 1 ? 1 : 0)
                 }
             }
         }
